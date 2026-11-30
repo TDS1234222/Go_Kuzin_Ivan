@@ -1,0 +1,74 @@
+{{define "content"}}
+<h3>Новый расход:</h3>
+
+{{if .Error}}
+<p style="color: red;"><strong>{{.Error}}</strong></p>
+{{end}}
+
+<form method="POST" action="/add">
+    <label>Сумма: <input type="number" step="0.01" name="amount" value="{{.FormAmount}}"></label><br><br>
+    <label>Описание: <input type="text" name="description" value="{{.FormDescription}}"></label><br><br>
+    <label>Категория:
+        <select name="category_id">
+            <option value="">Выберите категорию</option>
+            {{$formCat := .FormCategoryID}}
+            {{range .Categories}}
+                <option value="{{.ID}}" {{if eq .ID $formCat}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+    </label><br><br>
+    <label>Дата: <input type="date" name="date" value="{{.FormDate}}"></label><br><br>
+    <button type="submit">Добавить</button>
+</form>
+
+<hr>
+
+<h3>Фильтры:</h3>
+<form method="GET" action="/">
+    <label>Категория:
+        <select name="category_id">
+            <option value="">Все категории</option>
+            {{$currentCat := .CurrentCategoryID}}
+            {{range .Categories}}
+                <option value="{{.ID}}" {{if eq .ID $currentCat}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+    </label>
+    <label>От: <input type="date" name="date_from" value="{{.CurrentDateFrom}}"></label>
+    <label>До: <input type="date" name="date_to" value="{{.CurrentDateTo}}"></label>
+    <button type="submit">Применить</button>
+    <a href="/">Сбросить</a>
+</form>
+
+<hr>
+
+<h3>История расходов</h3>
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Что купили</th>
+            <th>Категория</th>
+            <th>Сколько (руб)</th>
+            <th>Когда</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Expenses}}
+        <tr>
+            <td>{{.Description}}</td>
+            <td><em>{{.CategoryName}}</em></td>
+            <td><strong>{{printf "%.2f" .Amount}}</strong></td>
+            <td>{{.Date.Format "2006-01-02"}}</td>
+            <td>
+                <a href="/edit?id={{.ID}}">Изменить</a> |
+                <form method="POST" action="/delete" style="display:inline;" onsubmit="return confirm('Удалить расход?');">
+                    <input type="hidden" name="id" value="{{.ID}}">
+                    <button type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{end}}

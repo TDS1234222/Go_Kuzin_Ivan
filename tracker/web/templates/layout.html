@@ -1,0 +1,28 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} — Учёт личных трат</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <a href="/">Главная</a>
+        {{if .IsAuth}}
+            <a href="/stats">Статистика</a>
+            <a href="/export">Экспорт в CSV</a>
+        {{end}}
+        <a href="/about">О проекте</a>
+        <a href="/ping">Ping</a>
+        {{if .IsAuth}}
+            <a href="/logout">Выйти</a>
+        {{end}}
+    </nav>
+    <div class="container">
+        {{template "content" .}}
+    </div>
+</body>
+</html>
+{{end}}
